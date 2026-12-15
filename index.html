@@ -1,58 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Escape the Pit</title>
-    <meta name="description" content="Escape the pit inhabited by biologically improbable snakes: a turn-based 3D puzzle game.">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
+  <title>Escape the Pit</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="scr" class="nopsp">
-        <div id="psp">
-            <div id="fl"></div>
-            <div id="cells"></div>
-            <div class="c pl" data-x="0" data-y="4">
-                <div class="i"></div>
-                <div class="j"></div>
-                <div class="k"></div>
-                <div class="l"></div>
-            </div>
+  <main id="app">
+    <section id="play" class="hidden" aria-label="Escape the Pit play area">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Depth</span><span id="stat-depth" class="stat-value">9</span></div>
+        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Moves</span><span id="stat-moves" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Gems ◆</span><span id="stat-gems" class="stat-value">0</span></div>
+        <div class="topbar">
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
         </div>
+      </header>
+
+      <div id="stage">
+        <canvas id="game" role="img" aria-label="Stone board at the bottom of a pit. Wren, a little explorer with a headlamp, must reach the glowing ladder. After every step each ember serpent slithers one square towards Wren. Crossed cells show where a serpent head can strike next."></canvas>
+        <div id="banner" aria-hidden="true"></div>
+      </div>
+
+      <div id="controls">
+        <div id="pad" role="group" aria-label="Move">
+          <button type="button" class="pad-btn" data-move="0,-1" aria-label="Move up">↑</button>
+          <button type="button" class="pad-btn" data-move="-1,0" aria-label="Move left">←</button>
+          <button type="button" class="pad-btn" data-move="0,0" aria-label="Wait one turn">●</button>
+          <button type="button" class="pad-btn" data-move="1,0" aria-label="Move right">→</button>
+          <button type="button" class="pad-btn" data-move="0,1" aria-label="Move down">↓</button>
+        </div>
+        <div id="tools">
+          <button id="btn-undo" class="tool-btn" type="button">↩ Undo <span id="undo-count"></span></button>
+          <button id="btn-danger" class="tool-btn" type="button" aria-pressed="true">✕ Danger</button>
+          <button id="btn-restart" class="tool-btn" type="button">Restart depth</button>
+        </div>
+      </div>
+
+      <p id="hint">Reach the <strong>ladder</strong>. Every step you take, each <strong>ember serpent</strong> slithers one square towards you — crossed <strong>✕</strong> cells are where a head can strike next. Waiting and bumping a rock still spend a turn: use them to lure serpents into blocking each other.</p>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a3d"/><path d="M8 6h7v34H8zM37 6h7v34h-7z" fill="#4a3a6b"/><path d="M15 40h22v6H15z" fill="#33254f"/><g stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"><path d="M31 8v30M38 8v30M31 14h7M31 21h7M31 28h7M31 35h7"/></g><circle cx="22" cy="33" r="6" fill="#2e9f8a"/><circle cx="24" cy="31" r="2.2" fill="#fff"/><path d="M18 27l4-3 4 3-4 2z" fill="#ffd166"/><path d="M10 44c4-3 7 2 11-1" stroke="#e5484d" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Escape the Pit</h1>
+            <p class="pp-start-lead">Wren fell to the bottom of a deep pit full of hungry ember serpents. Climb nine depths to the ladder — every step you take, they slither one square closer.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#241a3d"/><path d="M0 0h70l26 150H0zM480 0h-70l-26 150h96z" fill="#3a2c5c"/><path d="M0 0h70l26 150H0zM480 0h-70l-26 150h96z" fill="none" stroke="#55427f" stroke-width="3"/><g fill="#2e2150"><path d="M18 30l26 8-20 14zM440 24l24 10-22 12zM30 96l24 6-18 14zM428 92l26 8-20 14z"/></g><ellipse cx="240" cy="140" rx="150" ry="14" fill="#1b1233"/><g stroke="#ffd166" stroke-width="5" stroke-linecap="round"><path d="M356 18v112M392 18v112M356 38h36M356 60h36M356 82h36M356 104h36"/></g><path d="M374 4l-11 14h22z" fill="#ffd166"/><circle cx="374" cy="70" r="52" fill="#ffd166" opacity=".14"/><g><circle cx="196" cy="104" r="21" fill="#2e9f8a"/><path d="M178 96a21 21 0 0 1 36 0l-18 7z" fill="#1f7a68"/><circle cx="203" cy="102" r="6.5" fill="#fff"/><circle cx="205" cy="102" r="3" fill="#241a3d"/><path d="M196 80l5 8 8 1-6 6 2 8-9-4-8 4 2-8-6-6 8-1z" fill="#ffd166"/><path d="M184 122l-6 12M208 122l7 11" stroke="#241a3d" stroke-width="6" stroke-linecap="round"/></g><g fill="none" stroke-linecap="round"><path d="M84 128c26-16 44 6 70-8" stroke="#e5484d" stroke-width="15"/><path d="M96 120l8 9M122 124l8 8" stroke="#ffb3ab" stroke-width="4"/></g><circle cx="158" cy="118" r="12" fill="#e5484d"/><circle cx="162" cy="114" r="3" fill="#fff"/><circle cx="163" cy="114" r="1.5" fill="#241a3d"/><path d="M170 120l12 2M182 122l6-4M182 122l6 4" stroke="#ff8a7a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M262 44l10 14-10 14-10-14z" fill="#a06ee8"/><path d="M262 52l5 6-5 6-5-6z" fill="#e4d4ff"/></svg>
+            <h2 class="pp-mode-title">Nine depths, hungry serpents</h2>
+            <p class="pp-mode-text">Turn-based: take your time. Serpents chase by the shortest path and cannot cross rocks, each other or the ladder — lure them into knots. <strong>Gentle</strong>: retry same depth, unlimited undo. <strong>Classic</strong>: thrown back one depth. <strong>Deep ×1.5</strong>: back two, no undo.</p>
+            <div class="pp-seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="gentle">Gentle</button>
+              <button type="button" data-mode="classic">Classic</button>
+              <button type="button" data-mode="deep">Deep ×1.5</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Start climbing</button>
+            <button id="btn-continue" class="pp-btn hidden" type="button">Continue</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a3d"/><g stroke="#ffd166" stroke-width="2.6" stroke-linecap="round"><path d="M31 8v30M38 8v30M31 14h7M31 21h7M31 28h7"/></g><circle cx="20" cy="34" r="6" fill="#2e9f8a"/><circle cx="22" cy="32" r="2.2" fill="#fff"/><path d="M8 44c4-3 7 2 11-1" stroke="#e5484d" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Escape the Pit</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart depth</button>
+          <button id="ov-tertiary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
     </div>
-
-    <div id="hud">
-        <div id="xdp">Depth: <span id="dp">9</span></div>
-        <div id="msg">Escape the Pit</div>
-    </div>
-
-    <div id="fu" aria-live="polite">Caught and thrown back</div>
-
-    <div id="gg">
-        <div>You escaped the pit!</div>
-        <button id="again" type="button">Play again</button>
-        <small id="againHint">or press 9</small>
-    </div>
-
-    <div id="hlp">Controls: arrow keys, WASD or HJKL</div>
-
-    <div id="opts">
-        <button id="mus" type="button" aria-pressed="false" aria-label="Music" title="Music">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>
-                <path class="slash" d="M3 3l18 18"/>
-            </svg>
-        </button>
-        <button id="snd" type="button" aria-pressed="true" aria-label="Sound effects" title="Sound effects">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>
-                <path class="slash" d="M3 3l18 18"/>
-            </svg>
-        </button>
-    </div>
-
-    <script src="js/astar.js"></script>
-    <script src="js/sfxr.js"></script>
-    <script src="js/game.js"></script>
+  </main>
+  <script src="game.js"></script>
 </body>
 </html>
