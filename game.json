@@ -1,1 +1,96 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Escape the Pit drops Wren, a little explorer with a headlamp, at the bottom of a very deep pit. Nine stone depths stand between her and the daylight, each with a glowing ladder on the far side — and ember serpents that slither one square towards her after every step she takes.\n\nThe game is entirely turn-based, so you always have time to think. Serpents chase by the shortest path and cannot cross rocks, each other or the ladder, so the trick is to lure them into knots, waste a turn waiting or bumping a rock, and slip past while they untangle. Crossed cells warn you where a head can strike next, gems reward brave detours, and every depth has a par to beat.\n\nThree modes: Gentle retries the same depth with unlimited undo, Classic throws you back one depth when caught, and Deep throws you back two with no undo but scores 1.5×. Your progress is saved, so you can continue the climb later.","author":"PewPlay","category":"Puzzle","controls":[{"action":"Move one square","input":"Arrow keys / WASD / HJKL"},{"action":"Wait one turn","input":"Space / . / tap Wren"},{"action":"Move one square","input":"Tap / swipe / on-screen pad"},{"action":"Undo a move","input":"U"},{"action":"Show or hide danger crosses","input":"X"},{"action":"Restart the depth","input":"R"},{"action":"Pause","input":"Esc / P"},{"action":"Sound on or off","input":"M"}],"cover":"cover.png","description":"Help Wren climb nine depths out of a pit of hungry ember serpents in this turn-based grid puzzle, free to play in your browser.","draft":false,"faq":[{"answer":"Yes, it is completely free and runs right in your browser with nothing to install.","question":"Is Escape the Pit free to play?"},{"answer":"Yes. Tap a neighbouring square, swipe, or use the on-screen pad; tap Wren herself to wait a turn.","question":"Can I play Escape the Pit on a phone or tablet?"},{"answer":"In Gentle mode you retry the same depth. In Classic you are thrown back one depth, and in Deep mode two depths — but Deep scores 1.5× points.","question":"What happens when a serpent catches me?"},{"answer":"Yes. Your current depth, score and mode are saved in your browser, and the start screen offers Continue. Best scores per mode are saved too.","question":"Is my climb saved?"},{"answer":"Yes. Wren wears a star headlamp and a white ring, serpents carry pale diamond stripes, gems are outlined diamonds, and danger cells are marked with a cross — color is never the only signal.","question":"I am colorblind. Can I still play?"}],"howToPlay":"Move Wren one square at a time to the glowing ladder. After each of your moves, every ember serpent slithers one square towards you along the shortest path. If a serpent touches you, you are thrown back down. Clear all nine depths, from Depth 9 up to the surface, to escape the pit.","orientation":"any","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["puzzle","turn-based","snakes","strategy","colorblind friendly"],"tips":["Crossed cells show where a serpent head can strike next turn — never end your move on one.","Waiting, or bumping into a rock, still spends a turn. Use it to let a serpent slither out of your way.","Serpents treat each other's bodies as walls, so you can often lead one into trapping the other.","The ladder is off-limits to serpents: once you have a clear line to it, they cannot cut you off there.","Gems are worth 25 points but sit in risky corners — grab them when the serpents are tangled far away."],"title":"Escape the Pit"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Escape the Pit drops Wren, a little explorer with a headlamp, at the bottom of a very deep pit. Nine stone depths stand between her and the daylight, each with a glowing ladder on the far side — and ember serpents that slither one square towards her after every step she takes.\n\nThe game is entirely turn-based, so you always have time to think. Serpents chase by the shortest path and cannot cross rocks, each other or the ladder, so the trick is to lure them into knots, waste a turn waiting or bumping a rock, and slip past while they untangle. Crossed cells warn you where a head can strike next, gems reward brave detours, and every depth has a par to beat.\n\nThree modes: Gentle retries the same depth with unlimited undo, Classic throws you back one depth when caught, and Deep throws you back two with no undo but scores 1.5×. Your progress is saved, so you can continue the climb later.",
+  "author": "PewPlay",
+  "category": "Puzzle",
+  "controls": [
+    {
+      "input": "Arrow keys / WASD / HJKL",
+      "action": "Move one square"
+    },
+    {
+      "input": "Space / . / tap Wren / WAIT on the pad",
+      "action": "Wait one turn"
+    },
+    {
+      "input": "Tap a neighbouring square / swipe",
+      "action": "Move one square"
+    },
+    {
+      "input": "Ghost pad (touch)",
+      "action": "Move one square or wait"
+    },
+    {
+      "input": "U",
+      "action": "Undo a move"
+    },
+    {
+      "input": "X",
+      "action": "Show or hide danger crosses"
+    },
+    {
+      "input": "R",
+      "action": "Restart the depth"
+    },
+    {
+      "input": "Red button top-right",
+      "action": "Enter or exit fullscreen"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause (Esc exits fullscreen first)"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Help Wren climb nine depths out of a pit of hungry ember serpents in this turn-based grid puzzle, free to play in your browser.",
+  "draft": false,
+  "faq": [
+    {
+      "answer": "Yes, it is completely free and runs right in your browser with nothing to install.",
+      "question": "Is Escape the Pit free to play?"
+    },
+    {
+      "answer": "Yes. Tap a neighbouring square, swipe, or use the ghost pad that appears on touch; tap Wren herself (or WAIT) to wait a turn. The red button top-right is fullscreen.",
+      "question": "Can I play Escape the Pit on a phone or tablet?"
+    },
+    {
+      "answer": "In Gentle mode you retry the same depth. In Classic you are thrown back one depth, and in Deep mode two depths — but Deep scores 1.5× points.",
+      "question": "What happens when a serpent catches me?"
+    },
+    {
+      "answer": "Yes. Your current depth, score and mode are saved in your browser, and the start screen offers Continue. Best scores per mode are saved too.",
+      "question": "Is my climb saved?"
+    },
+    {
+      "answer": "Yes. Wren wears a star headlamp and a white ring, serpents carry pale diamond stripes, gems are outlined diamonds, and danger cells are marked with a cross — color is never the only signal.",
+      "question": "I am colorblind. Can I still play?"
+    }
+  ],
+  "howToPlay": "Move Wren one square at a time to the glowing ladder: arrow keys, tap a neighbouring square, swipe, or use the ghost pad on touch; tap Wren (or WAIT) to spend a turn standing still. After each of your moves, every ember serpent slithers one square towards you along the shortest path, and crossed cells warn where a head can strike next. If a serpent touches you, you are thrown back down. Clear all nine depths, from Depth 9 up to the surface, to escape the pit.",
+  "orientation": "any",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "puzzle",
+    "turn-based",
+    "snakes",
+    "strategy",
+    "colorblind friendly"
+  ],
+  "tips": [
+    "Crossed cells show where a serpent head can strike next turn — never end your move on one.",
+    "Waiting, or bumping into a rock, still spends a turn. Use it to let a serpent slither out of your way.",
+    "Serpents treat each other's bodies as walls, so you can often lead one into trapping the other.",
+    "The ladder is off-limits to serpents: once you have a clear line to it, they cannot cut you off there.",
+    "Gems are worth 25 points but sit in risky corners — grab them when the serpents are tangled far away."
+  ],
+  "title": "Escape the Pit"
+}

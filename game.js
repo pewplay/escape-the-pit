@@ -256,6 +256,8 @@
     bannerTimer = setTimeout(function () { b.classList.remove('show'); }, 1400);
   }
   function refreshHud() {
+    $('hud-mode-name').textContent = MODES[mode].label + (mode === 'deep' ? ' ×1.5' : '');
+    $('hud-mode-sub').textContent = 'Depth ' + (9 - depthIdx) + ' of 9' + (level ? ' · par ' + level.par : '');
     $('stat-depth').textContent = String(9 - depthIdx);
     $('stat-score').textContent = String(Math.round(score));
     $('stat-moves').textContent = String(moves);
@@ -337,7 +339,7 @@
     }
     playing = true; paused = false;
     $('start').classList.add('hidden');
-    $('play').classList.remove('hidden');
+    syncChrome(true);
     hideOverlay();
     resize();
     loadDepth(depthIdx);
@@ -351,10 +353,17 @@
     save('progress', progress);
   }
 
+  var touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function syncChrome(play) {
+    $('hud-mode').classList.toggle('hidden', !play);
+    $('scoreboard').classList.toggle('hidden', !play);
+    $('tools').classList.toggle('hidden', !play);
+    $('pad').classList.toggle('hidden', !(play && touchUI));
+  }
   function toMenu() {
     playing = false; paused = false;
     hideOverlay();
-    $('play').classList.add('hidden');
+    syncChrome(false);
     $('start').classList.remove('hidden');
     refreshStart();
   }
@@ -492,9 +501,14 @@
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     view.w = rect.width; view.h = rect.height; view.dpr = dpr;
-    view.cell = Math.min(rect.width / (W + 0.7), rect.height / (H + 0.7));
+    var portrait = rect.height > rect.width;
+    var topR = portrait ? 168 : (rect.height < 560 ? 106 : 154);
+    var botR = portrait ? 190 : 26;
+    var sideR = portrait ? 20 : 196; /* tools left, pad right in landscape */
+    view.cell = Math.min((rect.width - sideR * 2) / (W + 0.4), (rect.height - topR - botR) / (H + 0.4));
+    view.cell = Math.max(24, view.cell);
     view.ox = (rect.width - view.cell * W) / 2;
-    view.oy = (rect.height - view.cell * H) / 2;
+    view.oy = topR + Math.max(0, (rect.height - topR - botR - view.cell * H) / 2);
     draw();
   }
   function cellXY(p) { return [view.ox + (p[0] + 0.5) * view.cell, view.oy + (p[1] + 0.5) * view.cell]; }
@@ -505,11 +519,40 @@
     var dark = document.documentElement.getAttribute('data-theme') !== 'light';
     var depthFrac = depthIdx / (LEVELS.length - 1); // 0 bottom, 1 near surface
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    // pit background
+    // pit background: warm umber strata, lighter near the surface
     var g = ctx.createLinearGradient(0, 0, 0, view.h);
-    if (dark) { g.addColorStop(0, depthFrac > 0.7 ? '#2c2150' : '#1d1436'); g.addColorStop(1, '#120b26'); }
-    else { g.addColorStop(0, '#e9e2f7'); g.addColorStop(1, '#cfc2e8'); }
+    if (dark) { g.addColorStop(0, depthFrac > 0.7 ? '#4a3826' : '#33261a'); g.addColorStop(1, '#1d150e'); }
+    else { g.addColorStop(0, '#efdfc2'); g.addColorStop(1, '#c8a878'); }
     ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, view.h);
+    // rock strata bands + speckles across the whole cave wall
+    for (var band = 0; band < 9; band++) {
+      var by = (band / 9) * view.h + Math.sin(band * 2.7) * 14;
+      ctx.fillStyle = dark ? 'rgba(0,0,0,' + (0.10 + (band % 3) * 0.05) + ')' : 'rgba(120,88,50,' + (0.08 + (band % 3) * 0.04) + ')';
+      ctx.beginPath(); ctx.moveTo(0, by);
+      for (var bx = 0; bx <= view.w; bx += 64) ctx.lineTo(bx, by + Math.sin(bx * 0.011 + band * 1.9) * 10);
+      ctx.lineTo(view.w, by + view.h / 11); ctx.lineTo(0, by + view.h / 11);
+      ctx.closePath(); ctx.fill();
+    }
+    for (var sp = 0; sp < 90; sp++) {
+      var sx2 = hash(sp, 7) * view.w, sy2 = hash(3, sp) * view.h;
+      ctx.fillStyle = dark ? 'rgba(255,230,190,.10)' : 'rgba(90,64,36,.16)';
+      ctx.beginPath(); ctx.arc(sx2, sy2, 1.4 + hash(sp, sp) * 2.2, 0, 7); ctx.fill();
+    }
+    // stalactites along the top, amber crystals glowing in the walls
+    ctx.fillStyle = dark ? '#241a12' : '#a8845c';
+    for (var stx = -10; stx < view.w + 30; stx += 54) {
+      var sl = 26 + hash(stx, 1) * 58, sw = 15 + hash(2, stx) * 13;
+      ctx.beginPath(); ctx.moveTo(stx, 0); ctx.lineTo(stx + sw, 0); ctx.lineTo(stx + sw / 2, sl); ctx.closePath(); ctx.fill();
+    }
+    for (var cr = 0; cr < 14; cr++) {
+      var cxp = hash(cr, 11) * view.w, cyp = view.h * (0.16 + hash(13, cr) * 0.78);
+      if (cxp > view.ox - 26 && cxp < view.ox + W * view.cell + 26 && cyp > view.oy - 26 && cyp < view.oy + H * view.cell + 26) continue;
+      var cr2 = 5 + hash(cr, cr) * 8;
+      ctx.fillStyle = cr % 3 ? 'rgba(255,190,80,.85)' : 'rgba(127,227,195,.8)';
+      ctx.beginPath(); ctx.moveTo(cxp, cyp - cr2); ctx.lineTo(cxp + cr2 * 0.55, cyp); ctx.lineTo(cxp, cyp + cr2); ctx.lineTo(cxp - cr2 * 0.55, cyp); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.beginPath(); ctx.arc(cxp, cyp - cr2 * 0.3, 1.6, 0, 7); ctx.fill();
+    }
     // light shaft from above, stronger near the surface
     var shaft = ctx.createLinearGradient(0, 0, 0, view.h * 0.75);
     shaft.addColorStop(0, 'rgba(255,209,102,' + (0.05 + depthFrac * 0.16) + ')');
@@ -522,18 +565,29 @@
     ctx.closePath(); ctx.fill();
 
     var c = view.cell, x, y;
+    // stone slab the board is carved into
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    roundRect(view.ox - c * 0.34, view.oy - c * 0.26, W * c + c * 0.68, H * c + c * 0.68, c * 0.3); ctx.fill();
+    ctx.fillStyle = dark ? '#241a12' : '#8a6c48';
+    roundRect(view.ox - c * 0.4, view.oy - c * 0.4, W * c + c * 0.8, H * c + c * 0.8, c * 0.3); ctx.fill();
+    ctx.strokeStyle = dark ? 'rgba(255,209,102,.28)' : 'rgba(90,64,36,.45)';
+    ctx.lineWidth = Math.max(1.5, c * 0.04);
+    roundRect(view.ox - c * 0.4, view.oy - c * 0.4, W * c + c * 0.8, H * c + c * 0.8, c * 0.3); ctx.stroke();
     // floor tiles
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       var px = view.ox + x * c, py = view.oy + y * c;
       var alt = (x + y) % 2 === 0;
-      ctx.fillStyle = dark ? (alt ? '#34265a' : '#2c1f4e') : (alt ? '#f4efff' : '#e2d8f6');
+      ctx.fillStyle = dark ? (alt ? '#453322' : '#3a2c1e') : (alt ? '#f7ecd4' : '#ecd9b8');
       roundRect(px + 1.5, py + 1.5, c - 3, c - 3, c * 0.14); ctx.fill();
-      if (hash(x, y) > 0.72) { // deterministic crack
-        ctx.strokeStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(90,70,140,.3)';
-        ctx.lineWidth = Math.max(1, c * 0.03);
+      if (hash(x, y) > 0.8) { // deterministic hairline crack, never an arrow shape
+        ctx.strokeStyle = dark ? 'rgba(0,0,0,.26)' : 'rgba(120,88,50,.28)';
+        ctx.lineWidth = Math.max(1, c * 0.025);
         ctx.beginPath();
-        var cx0 = px + c * (0.25 + hash(y, x) * 0.4), cy0 = py + c * 0.3;
-        ctx.moveTo(cx0, cy0); ctx.lineTo(cx0 + c * 0.16, cy0 + c * 0.2); ctx.lineTo(cx0 + c * 0.05, cy0 + c * 0.38);
+        var cx0 = px + c * (0.2 + hash(y, x) * 0.35), cy0 = py + c * 0.22;
+        ctx.moveTo(cx0, cy0);
+        ctx.lineTo(cx0 + c * 0.1, cy0 + c * 0.18);
+        ctx.lineTo(cx0 - c * 0.03, cy0 + c * 0.34);
+        ctx.lineTo(cx0 + c * 0.08, cy0 + c * 0.52);
         ctx.stroke();
       }
     }
@@ -555,15 +609,15 @@
     for (var key in level.rocks) {
       var parts = key.split(','), rx = +parts[0], ry = +parts[1];
       var rpx = view.ox + rx * c, rpy = view.oy + ry * c;
-      ctx.fillStyle = dark ? '#55427f' : '#8d7bb8';
+      ctx.fillStyle = dark ? '#5c6e66' : '#7d9186';
       roundRect(rpx + c * 0.07, rpy + c * 0.1, c * 0.86, c * 0.82, c * 0.16); ctx.fill();
-      ctx.fillStyle = dark ? '#6a549c' : '#a892cc';
+      ctx.fillStyle = dark ? '#74897e' : '#99ada2';
       roundRect(rpx + c * 0.07, rpy + c * 0.1, c * 0.86, c * 0.34, c * 0.16); ctx.fill();
-      ctx.strokeStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(60,45,100,.4)';
+      ctx.strokeStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(50,70,60,.4)';
       ctx.lineWidth = Math.max(1.5, c * 0.045); ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(rpx + c * 0.3, rpy + c * 0.3); ctx.lineTo(rpx + c * 0.52, rpy + c * 0.55);
-      ctx.lineTo(rpx + c * 0.4, rpy + c * 0.78);
+      ctx.moveTo(rpx + c * 0.42, rpy + c * 0.24); ctx.lineTo(rpx + c * 0.34, rpy + c * 0.46);
+      ctx.lineTo(rpx + c * 0.5, rpy + c * 0.62); ctx.lineTo(rpx + c * 0.42, rpy + c * 0.82);
       ctx.stroke();
     }
     // ladder (exit)
@@ -643,7 +697,7 @@
         var exx = hp[0] + dx * hr * 0.35 + pxn * side * hr * 0.45;
         var eyy = hp[1] + dy * hr * 0.35 + pyn * side * hr * 0.45;
         ctx.beginPath(); ctx.arc(exx, eyy, hr * 0.3, 0, 7); ctx.fill();
-        ctx.fillStyle = '#241a3d';
+        ctx.fillStyle = '#33261a';
         ctx.beginPath(); ctx.arc(exx + dx * hr * 0.12, eyy + dy * hr * 0.12, hr * 0.15, 0, 7); ctx.fill();
         ctx.fillStyle = '#fff';
       });
@@ -662,7 +716,7 @@
       glow.addColorStop(0, 'rgba(255,209,102,.4)'); glow.addColorStop(1, 'rgba(255,209,102,0)');
       ctx.fillStyle = glow;
       ctx.beginPath(); ctx.arc(p[0], p[1], c * 1.3, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#241a3d'; ctx.lineWidth = Math.max(2.5, c * 0.09); ctx.lineCap = 'round';
+      ctx.strokeStyle = '#33261a'; ctx.lineWidth = Math.max(2.5, c * 0.09); ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(p[0] - r * 0.4, p[1] + r * 0.85); ctx.lineTo(p[0] - r * 0.55, p[1] + r * 1.25);
       ctx.moveTo(p[0] + r * 0.4, p[1] + r * 0.85); ctx.lineTo(p[0] + r * 0.6, p[1] + r * 1.25);
@@ -677,9 +731,9 @@
       // face
       ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(p[0] + facing * r * 0.32, p[1] - r * 0.05, r * 0.3, 0, 7); ctx.fill();
-      ctx.fillStyle = '#241a3d';
+      ctx.fillStyle = '#33261a';
       ctx.beginPath(); ctx.arc(p[0] + facing * r * 0.42, p[1] - r * 0.05, r * 0.15, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#241a3d'; ctx.lineWidth = Math.max(1.5, c * 0.04);
+      ctx.strokeStyle = '#33261a'; ctx.lineWidth = Math.max(1.5, c * 0.04);
       ctx.beginPath(); ctx.arc(p[0] + facing * r * 0.25, p[1] + r * 0.3, r * 0.28, 0.15 * Math.PI, 0.75 * Math.PI); ctx.stroke();
       // white ring so Wren reads on any tile
       ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(1.5, c * 0.045);
@@ -720,6 +774,7 @@
       if (key === 'Enter' && $('overlay').classList.contains('hidden')) startRun(false);
       return;
     }
+    if (key === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no pause */
     if (key === 'Escape' || key === 'p') {
       e.preventDefault();
       if (paused) { paused = false; hideOverlay(); } else pauseGame();
@@ -749,6 +804,37 @@
   $('btn-sound').addEventListener('click', function () {
     muted = !muted; save('muted', muted); refreshSound();
     if (!muted) sfx('step');
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !touchUI) {
+      touchUI = true; if (playing) $('pad').classList.remove('hidden');
+    }
+  }, true);
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+    btnFs.blur();
   });
 
   // tap a neighbouring square / swipe / tap Wren to wait
