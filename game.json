@@ -46,15 +46,24 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Help Wren climb nine depths out of a pit of hungry ember serpents in this turn-based grid puzzle, free to play in your browser.",
+  "seoTitle": "Escape the Pit: Free Turn-Based Snake Puzzle",
+  "description": "Escape the Pit is a free browser puzzle: guide Wren up nine depths past hungry ember serpents in turn-based grid strategy with three modes.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you beat the serpents in Escape the Pit?",
+      "answer": "Lure them into knots around rocks and each other, or waste a turn by waiting so they shift. Never end a move on a crossed cell, then slip past to the ladder while they untangle."
+    },
+    {
+      "question": "How many levels are in Escape the Pit?",
+      "answer": "There are nine stone depths. You start at Depth 9 and climb ladder by ladder to the surface. Each depth has a par score to beat, and your climb is saved."
+    },
     {
       "answer": "Yes, it is completely free and runs right in your browser with nothing to install.",
       "question": "Is Escape the Pit free to play?"
     },
     {
-      "answer": "Yes. Tap a neighbouring square, swipe, or use the ghost pad that appears on touch; tap Wren herself (or WAIT) to wait a turn. The red button top-right is fullscreen.",
+      "answer": "Yes. Tap a neighbouring square, swipe, or use the ghost pad that appears on touch; tap Wren herself (or WAIT) to wait a turn.",
       "question": "Can I play Escape the Pit on a phone or tablet?"
     },
     {
@@ -70,7 +79,7 @@
       "question": "I am colorblind. Can I still play?"
     }
   ],
-  "howToPlay": "Move Wren one square at a time to the glowing ladder: arrow keys, tap a neighbouring square, swipe, or use the ghost pad on touch; tap Wren (or WAIT) to spend a turn standing still. After each of your moves, every ember serpent slithers one square towards you along the shortest path, and crossed cells warn where a head can strike next. If a serpent touches you, you are thrown back down. Clear all nine depths, from Depth 9 up to the surface, to escape the pit.",
+  "howToPlay": "Escape the Pit is a turn-based puzzle where you guide Wren up nine depths to the surface. Move one square at a time towards the glowing ladder with the arrow keys, by tapping a neighbouring square, swiping or using the ghost pad. Tap Wren or WAIT to stand still for a turn. After each move, every ember serpent slithers one square towards you by the shortest path. Serpents cannot cross rocks, each other or the ladder, and crossed cells warn where a head can strike.\n\nIf a serpent touches you, you are thrown down. Gentle retries the same depth with unlimited undo, Classic drops you one depth, and Deep drops you two, has no undo and scores 1.5 times. Gems reward detours, each depth has a par, and progress is saved.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
